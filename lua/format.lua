@@ -63,18 +63,44 @@ function M.command_for(file)
 end
 
 ---Replace the buffer's text with `formatted`, changing only the lines that
----differ so the cursor, folds and marks stay where they are.
+---differ. The cursor stays on the same text and on the same row of the screen,
+---so a save does not make the view jump.
 local function apply(buf, formatted)
     local old = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n") .. "\n"
     if old == formatted then return end
     local hunks = vim.diff(old, formatted, { result_type = "indices", algorithm = "histogram" })
     local new_lines = vim.split(formatted:gsub("\n$", ""), "\n", { plain = true })
+
+    -- Where the cursor is, as a mark that moves with the text around it.
+    local win = vim.fn.bufwinid(buf)
+    local namespace = vim.api.nvim_create_namespace("FormatCursor")
+    local mark, view
+    if win ~= -1 then
+        view = vim.api.nvim_win_call(win, vim.fn.winsaveview)
+        local row = math.min(view.lnum, vim.api.nvim_buf_line_count(buf)) - 1
+        mark = vim.api.nvim_buf_set_extmark(buf, namespace, row, 0, {})
+    end
+
     for i = #hunks, 1, -1 do
         local start_a, count_a, start_b, count_b = unpack(hunks[i])
         local replacement = vim.list_slice(new_lines, start_b, start_b + count_b - 1)
         -- A hunk that only deletes reports its position as the line before it.
         local first = count_a == 0 and start_a or start_a - 1
         vim.api.nvim_buf_set_lines(buf, first, first + count_a, false, replacement)
+    end
+
+    if mark then
+        local position = vim.api.nvim_buf_get_extmark_by_id(buf, namespace, mark, {})
+        vim.api.nvim_buf_clear_namespace(buf, namespace, 0, -1)
+        if position[1] then
+            local lnum = math.min(position[1] + 1, vim.api.nvim_buf_line_count(buf))
+            -- The row the cursor was on stays the row it is on.
+            local offset = view.lnum - view.topline
+            view.topline = math.max(1, lnum - offset)
+            view.lnum = lnum
+            view.col = math.min(view.col, #(vim.api.nvim_buf_get_lines(buf, lnum - 1, lnum, false)[1] or ""))
+            pcall(vim.api.nvim_win_call, win, function() vim.fn.winrestview(view) end)
+        end
     end
 end
 
@@ -115,6 +141,14 @@ function M.run(buf, opts)
     end
     apply(buf, result.stdout)
     return true
+end
+
+---For BufWritePre: format with the project's tool, else the language server.
+---One or the other, never both (the server would undo the tool's style).
+---@param buf integer
+function M.on_write(buf, has_lsp)
+    if M.run(buf) then return end
+    if has_lsp then pcall(vim.lsp.buf.format, { async = false, bufnr = buf }) end
 end
 
 function M.setup()

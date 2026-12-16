@@ -270,10 +270,8 @@ local function save_current_file()
     end
 
     local function write_buffer()
-        if vim.bo[bufnr].filetype ~= "oil" and not require("format").run(bufnr) and has_lsp(bufnr) then
-            pcall(vim.lsp.buf.format, { async = false })
-        end
-
+        -- Formatting happens in the BufWritePre hook (autocmd.lua), for every
+        -- way a file is written.
         -- A notebook is written through its jupytext copy; a loaded copy is a
         -- second buffer on the same file, and the write refuses (E139).
         local name = vim.api.nvim_buf_get_name(bufnr)

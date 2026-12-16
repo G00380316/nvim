@@ -356,14 +356,9 @@ vim.api.nvim_create_autocmd("BufWritePre", {
             return
         end
 
-        if has_lsp(args.buf) then
-            pcall(vim.lsp.buf.format, {
-                async = false,
-                bufnr = args.buf,
-            })
-        end
+        require("format").on_write(args.buf, has_lsp(args.buf))
     end,
-    desc = "Format before save",
+    desc = "Format before save (project formatter, else the language server)",
 })
 
 
