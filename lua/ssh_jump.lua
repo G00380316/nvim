@@ -50,8 +50,27 @@ function M.jump()
     end)
 end
 
+---True when the current window shows an ssh-launcher session.
+---@return boolean
+function M.in_session()
+    return vim.bo.buftype == "terminal" and vim.b.ssh_launcher == true
+end
+
+---Hide the ssh session you are in and go back to where you were. It keeps
+---running; SshJump (or the palette's "Go to an ssh session") returns to it.
+function M.hide()
+    if #vim.api.nvim_list_tabpages() > 1 then
+        local back = vim.fn.tabpagenr("#")
+        if back < 1 or back == vim.fn.tabpagenr() then back = 1 end
+        vim.cmd("tabnext " .. back)
+    else
+        vim.cmd("wincmd p")
+    end
+end
+
 function M.setup()
     vim.api.nvim_create_user_command("SshJump", M.jump, { desc = "Go to an open ssh session" })
+    vim.api.nvim_create_user_command("SshHide", M.hide, { desc = "Hide this ssh session (it keeps running)" })
 end
 
 return M

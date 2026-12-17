@@ -54,7 +54,7 @@ local entries = {
     { "Terminal", "<C-g>", "t", "Copy terminal output into an editable, saveable buffer", "terminal_edit" },
     { "Terminal", "<leader>t", "n", "Open terminal action selector (new terminal here lives there)" },
     { "Terminal", "zT", "n", "Zoom the terminal to fill the whole panel (the split's other half waits behind it); again restores the split" },
-    { "Terminal", "<C-]>", "t/n", "Show / hide the terminal full screen (opencode lives there; buffer navigation is locked while it shows)" },
+    { "Terminal", "<C-]>", "t/n", "Show / hide the terminal full screen (opencode lives there; buffer navigation is locked while it shows). In an ssh session: hide it and go back (SshJump returns)" },
     { "Terminal", "<C-Up> / <C-Down>", "t", "In a full-screen program: PageUp / PageDown (scroll the chat)" },
     { "Terminal", "<C-PageUp> / <C-PageDown>", "t", "In a full-screen program: Home / End (first / last message)" },
     { "Terminal", "zn / zp", "n", "Focus the next / previous terminal" },

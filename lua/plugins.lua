@@ -1390,7 +1390,14 @@ end, { silent = true, desc = "Return to the editor from the terminal (or leave f
 
 -- Full screen from inside a program: <C-]> is rarely wanted by one. The same
 -- key leaves full screen again.
-vim.keymap.set("t", "<C-]>", from_terminal(function() require("terminals").toggle_full() end),
+vim.keymap.set("t", "<C-]>", from_terminal(function()
+    -- An ssh session: hide it like a full-screen program (it keeps running).
+    if require("ssh_jump").in_session() then
+        require("ssh_jump").hide()
+    else
+        require("terminals").toggle_full()
+    end
+end),
     { noremap = true, silent = true, desc = "Toggle the terminal full screen" })
 
 vim.keymap.set("t", "<C-e>", function()

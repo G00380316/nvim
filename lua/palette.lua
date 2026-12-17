@@ -27,6 +27,7 @@ local project_actions = {
     { "Redraw pictures", "Clear images and draw them again where their lines are (when one lingers)", "ImageRedraw", "Tools" },
     { "Check tools and install missing ones", "Programs the configuration uses (language servers, pandoc, ripgrep ...) and whether they are here", "Deps", "Tools" },
     { "Go to an ssh session", "Jump back to an open ssh session, in whichever tab it is", "SshJump", "Tools" },
+    { "Hide this ssh session", "Leave the session you are in and go back to where you were (<C-]>); it keeps running", "SshHide", "Tools" },
     { "Show workspace folder", "Print where the current workspace lives", "WorkspaceRoot" },
     -- Takes an optional file, so the scan for argument-free commands skips it.
     { "Import a document as a note", "A PDF, Word file, web page or image becomes Markdown", "NoteImport", "Notes" },
